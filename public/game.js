@@ -455,10 +455,29 @@ let myCamOff     = false;
 
 /* ---- Local stream ---- */
 async function startLocalVideo() {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    showToast('Video requires HTTPS or localhost — open via http://localhost:3000', true);
+    return;
+  }
   try {
     localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
   } catch (e) {
-    showToast('Camera/mic access denied — check browser permissions.', true);
+    const name = e.name || '';
+    let msg;
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+      msg = 'Permission denied — click the camera icon in your browser address bar and allow access.';
+    } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+      msg = 'No camera or microphone found on this device.';
+    } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+      msg = 'Camera is in use by another app (Zoom, Teams, etc.) — close it and try again.';
+    } else if (name === 'SecurityError') {
+      msg = 'Video requires a secure connection — use http://localhost:3000 or deploy with HTTPS.';
+    } else if (name === 'OverconstrainedError') {
+      msg = 'Camera does not meet requirements — try a different browser.';
+    } else {
+      msg = `Could not start video: ${e.message || name || 'unknown error'}`;
+    }
+    showToast(msg, true);
     return;
   }
   videoActive = true;

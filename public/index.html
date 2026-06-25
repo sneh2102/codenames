@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Codenames</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="landing-page">
+  <div class="landing-wrap">
+    <div class="landing-logo">
+      <h1>CODE<span>NAMES</span></h1>
+      <p>A word-association spy game for two teams</p>
+    </div>
+
+    <div class="landing-card">
+      <div class="form-group">
+        <label for="playerName">Your Name</label>
+        <input type="text" id="playerName" placeholder="Enter your name" maxlength="20" autocomplete="off" autofocus>
+      </div>
+
+      <button class="btn btn-start" id="createBtn">Create New Game</button>
+
+      <div class="divider"><span>or join existing</span></div>
+
+      <div class="join-row">
+        <input type="text" id="roomCode" placeholder="Room code (e.g. ABCD)" maxlength="4" autocomplete="off">
+        <button class="btn btn-red" id="joinBtn">Join</button>
+      </div>
+
+      <div id="errorMsg" class="error-msg hidden"></div>
+    </div>
+
+    <div class="rules-card">
+      <h3>How to Play</h3>
+      <div class="rules-grid">
+        <div class="rule-item">
+          <div class="rule-icon">👥</div>
+          <div>Pick a team (Red or Blue) and a role: <strong>Spymaster</strong> (gives clues) or <strong>Operative</strong> (guesses). Up to 4 operatives per team.</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon">💬</div>
+          <div>The <strong>Spymaster</strong> gives a one-word clue + a number indicating how many cards it relates to.</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon">🔍</div>
+          <div><strong>Operatives</strong> guess cards. Correct = keep going (up to limit). Wrong = turn ends.</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon">💀</div>
+          <div>Touch the <strong>Assassin</strong> and your team loses instantly. Find all your agents to win!</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon">⭐</div>
+          <div>The first team gets <strong>9 agents</strong> to find; the second gets <strong>8</strong>. First team goes first.</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon">⏱️</div>
+          <div>Optional <strong>timers</strong> for Spymasters and Operatives — time runs out and the turn passes automatically.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const createBtn = document.getElementById('createBtn');
+    const joinBtn   = document.getElementById('joinBtn');
+    const errorMsg  = document.getElementById('errorMsg');
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.classList.remove('hidden');
+      setTimeout(() => errorMsg.classList.add('hidden'), 3500);
+    }
+
+    function getName() { return document.getElementById('playerName').value.trim(); }
+
+    createBtn.addEventListener('click', () => {
+      const name = getName();
+      if (!name) { showError('Please enter your name first.'); return; }
+      sessionStorage.setItem('playerName', name);
+      window.location.href = '/game.html?mode=create';
+    });
+
+    joinBtn.addEventListener('click', () => {
+      const name = getName();
+      const code = document.getElementById('roomCode').value.trim().toUpperCase();
+      if (!name) { showError('Please enter your name first.'); return; }
+      if (code.length !== 4) { showError('Room code must be 4 characters.'); return; }
+      sessionStorage.setItem('playerName', name);
+      window.location.href = `/game.html?mode=join&room=${code}`;
+    });
+
+    document.getElementById('roomCode').addEventListener('input', function () {
+      this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    });
+    document.getElementById('playerName').addEventListener('keydown', e => { if (e.key === 'Enter') createBtn.click(); });
+    document.getElementById('roomCode').addEventListener('keydown',   e => { if (e.key === 'Enter') joinBtn.click(); });
+  </script>
+</body>
+</html>

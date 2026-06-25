@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Codenames</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="game-page">
+
+  <!-- ===== LOBBY ===== -->
+  <div id="lobbySection" class="section hidden">
+    <div class="lobby-wrap">
+      <div class="lobby-header">
+        <h1 class="logo-small">CODE<span>NAMES</span></h1>
+        <div class="room-badge">
+          Room:&nbsp;<strong id="lobbyRoomCode"></strong>
+          <button class="copy-btn" id="copyBtn">Copy Code</button>
+        </div>
+      </div>
+
+      <div class="lobby-body">
+        <!-- Team columns -->
+        <div class="team-selection">
+          <h2>Choose Your Role</h2>
+          <p class="team-hint">Spymaster sees the colour map and gives clues. Operatives guess. Up to 4 operatives per team.</p>
+
+          <div class="teams-grid">
+            <!-- RED -->
+            <div class="team-col">
+              <div class="team-header red">RED TEAM</div>
+
+              <div class="role-section">
+                <button class="role-btn" data-team="red" data-role="spymaster">
+                  <span class="role-name">Spymaster</span>
+                  <span class="role-desc">Gives clues · sees colour map</span>
+                </button>
+                <div class="role-roster" id="roster-red-spymaster"></div>
+              </div>
+
+              <div class="role-section">
+                <button class="role-btn" data-team="red" data-role="operative">
+                  <span class="role-name">Operative</span>
+                  <span class="role-desc">Guesses the cards (up to 4)</span>
+                </button>
+                <div class="role-roster" id="roster-red-operative"></div>
+              </div>
+            </div>
+
+            <!-- BLUE -->
+            <div class="team-col">
+              <div class="team-header blue">BLUE TEAM</div>
+
+              <div class="role-section">
+                <button class="role-btn" data-team="blue" data-role="spymaster">
+                  <span class="role-name">Spymaster</span>
+                  <span class="role-desc">Gives clues · sees colour map</span>
+                </button>
+                <div class="role-roster" id="roster-blue-spymaster"></div>
+              </div>
+
+              <div class="role-section">
+                <button class="role-btn" data-team="blue" data-role="operative">
+                  <span class="role-name">Operative</span>
+                  <span class="role-desc">Guesses the cards (up to 4)</span>
+                </button>
+                <div class="role-roster" id="roster-blue-operative"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="lobby-sidebar">
+          <div class="players-panel">
+            <h3>Players in Room</h3>
+            <div id="lobbyPlayers" class="players-list"></div>
+          </div>
+
+          <!-- Timer settings -->
+          <div class="timer-settings">
+            <h3>Timers <span class="timer-opt">(optional)</span></h3>
+            <div class="timer-row">
+              <label>Spymaster</label>
+              <select id="spyTimer">
+                <option value="0">Off</option>
+                <option value="30">30 s</option>
+                <option value="60" selected>60 s</option>
+                <option value="90">90 s</option>
+                <option value="120">2 min</option>
+              </select>
+            </div>
+            <div class="timer-row">
+              <label>Operatives</label>
+              <select id="opTimer">
+                <option value="0">Off</option>
+                <option value="60">60 s</option>
+                <option value="90" selected>90 s</option>
+                <option value="120">2 min</option>
+                <option value="180">3 min</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="btn btn-start" id="startBtn">Start Game</button>
+          <div id="lobbyError" class="error-msg hidden"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== GAME ===== -->
+  <div id="gameSection" class="section hidden">
+
+    <header class="game-header">
+      <div class="header-left">
+        <span class="header-brand">CODE<span>NAMES</span></span>
+        <span class="room-tag">Room:&nbsp;<strong id="gameRoomCode"></strong></span>
+      </div>
+      <!-- Header centre: mobile scores flank the turn pill; desktop hides m-score -->
+      <div class="header-center">
+        <span class="m-score m-score-red" id="mScoreRed">9</span>
+        <div class="turn-pill" id="turnPill">RED'S SPYMASTER</div>
+        <span class="m-score m-score-blue" id="mScoreBlue">8</span>
+      </div>
+      <div class="header-right">
+        <span class="my-role-tag" id="myRoleTag"></span>
+        <button class="btn-reset" id="headerNewGameBtn">New Game</button>
+      </div>
+    </header>
+
+    <!-- Timer bar (hidden when no timer active) -->
+    <div class="timer-bar-wrap hidden" id="timerBarWrap">
+      <div class="timer-bar-fill" id="timerBarFill"></div>
+      <span class="timer-countdown" id="timerCountdown">60</span>
+    </div>
+
+    <div class="video-game-wrap">
+
+      <!-- Red team video column -->
+      <div class="video-col red-video-col" id="redVideoCol">
+        <div class="vcol-header">
+          <span class="vcol-title">RED</span>
+          <button class="vcol-join-btn" id="redVideoToggle">📷 Join</button>
+        </div>
+        <div class="vcol-tiles" id="redVideoTiles">
+          <div class="vcol-placeholder" id="redVideoPlaceholder">No one on video yet</div>
+        </div>
+      </div>
+
+      <!-- Game layout -->
+      <div class="game-layout">
+        <div class="game-main">
+          <!-- Clue / status bar -->
+          <div class="clue-bar" id="clueBar"></div>
+
+          <!-- Board flanked by score badges -->
+          <div class="board-wrapper">
+            <div class="side-score red-side" id="redSide">
+              <div class="side-num" id="redRemaining">9</div>
+              <div class="side-lbl">RED</div>
+            </div>
+
+            <div class="board" id="board"></div>
+
+            <div class="side-score blue-side" id="blueSide">
+              <div class="side-num" id="blueRemaining">8</div>
+              <div class="side-lbl">BLUE</div>
+            </div>
+          </div>
+
+          <!-- Action bar -->
+          <div class="action-bar" id="actionBar"></div>
+        </div>
+
+        <div class="game-sidebar">
+          <div class="sidebar-panel">
+            <h3>Players</h3>
+            <div id="gamePlayers" class="players-list"></div>
+          </div>
+          <div class="sidebar-panel log-panel">
+            <h3>Game Log</h3>
+            <div id="gameLog" class="game-log"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blue team video column -->
+      <div class="video-col blue-video-col" id="blueVideoCol">
+        <div class="vcol-header">
+          <span class="vcol-title">BLUE</span>
+          <button class="vcol-join-btn" id="blueVideoToggle">📷 Join</button>
+        </div>
+        <div class="vcol-tiles" id="blueVideoTiles">
+          <div class="vcol-placeholder" id="blueVideoPlaceholder">No one on video yet</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== GAME OVER OVERLAY ===== -->
+  <div id="gameOverOverlay" class="overlay hidden">
+    <div class="overlay-card">
+      <div class="winner-badge" id="winnerBadge"></div>
+      <h2 id="winnerTitle"></h2>
+      <p id="winnerSub"></p>
+      <button class="btn btn-start" id="newGameBtn">Play Again</button>
+      <button class="btn btn-ghost" onclick="window.location.href='/'">Main Menu</button>
+    </div>
+  </div>
+
+  <!-- ===== TOAST ===== -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
